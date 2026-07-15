@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Payment Dashboard Demo</title>
+<style>
+  :root {
+    --paypal-blue:#0070ba;
+    --paypal-dark:#003087;
+    --bg:#f5f7fa;
+    --text:#2c2e2f;
+    --muted:#687173;
+    --line:#d6d9dc;
+  }
+
+  * { box-sizing:border-box; }
+
+  body {
+    margin:0;
+    font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  .topbar {
+    height:72px;
+    background:linear-gradient(90deg,#0079c1 0%,#006bb6 45%,#005ea8 100%);
+    color:#fff;
+  }
+
+  .nav {
+    width:1118px;
+    max-width:calc(100% - 40px);
+    height:100%;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .nav-left,.nav-right {
+    display:flex;
+    align-items:center;
+  }
+
+  .nav-left { gap:28px; }
+  .nav-right { gap:22px; }
+
+  .logo-mark {
+    position:relative;
+    width:34px;
+    height:38px;
+    margin-right:3px;
+    flex-shrink:0;
+  }
+
+  .logo-mark span {
+    position:absolute;
+    font-family:Arial Black, Arial, sans-serif;
+    font-size:32px;
+    font-weight:900;
+    font-style:italic;
+    line-height:1;
+    transform:scaleX(.78);
+    transform-origin:left center;
+  }
+
+  .logo-back {
+    left:1px;
+    top:5px;
+    color:#8fd3ff;
+    opacity:.95;
+  }
+
+  .logo-front {
+    left:8px;
+    top:0;
+    color:#fff;
+  }
+
+  .nav-item {
+    height:72px;
+    display:flex;
+    align-items:center;
+    position:relative;
+    font-size:14px;
+    font-weight:400;
+    letter-spacing:.01em;
+    white-space:nowrap;
+  }
+
+  .nav-item.active:after {
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:16px;
+    height:1px;
+    background:#fff;
+  }
+
+  .bell,.gear {
+    font-size:22px;
+    line-height:1;
+    opacity:.95;
+  }
+
+  .logout {
+    font-family:Georgia, serif;
+    font-size:12px;
+    font-weight:700;
+  }
+
+  .page {
+    width:1118px;
+    max-width:calc(100% - 40px);
+    margin:35px auto 0;
+  }
+
+  h1 {
+    margin:0 0 33px;
+    font-size:30px;
+    line-height:1.2;
+    font-weight:300;
+    letter-spacing:-.55px;
+  }
+
+  .layout {
+    display:grid;
+    grid-template-columns:568px 344px;
+    gap:57px;
+    align-items:start;
+  }
+
+  .card {
+    background:#fff;
+    border:1px solid #eaedef;
+    border-radius:2px;
+    box-shadow:0 1px 3px rgba(0,0,0,.11);
+  }
+
+  .balance-card {
+    height:193px;
+    padding:19px 24px 18px;
+    position:relative;
+  }
+
+  .section-title {
+    color:#0070a8;
+    font-weight:600;
+    font-size:16px;
+    line-height:1.25;
+  }
+
+  .dots {
+    position:absolute;
+    right:24px;
+    top:15px;
+    font-size:27px;
+    color:#242b2f;
+  }
+
+  .balance {
+    margin-top:18px;
+    font-size:38px;
+    line-height:1.05;
+    font-weight:300;
+    letter-spacing:-1.2px;
+  }
+
+  .available {
+    margin-top:5px;
+    color:#667174;
+    font-size:13px;
+    line-height:1.2;
+  }
+
+  .outline-btn {
+    margin-top:18px;
+    height:34px;
+    border:1.5px solid #0070a8;
+    border-radius:18px;
+    background:#fff;
+    color:#0070a8;
+    padding:0 15px;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.01em;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .activity-card {
+    margin-top:16px;
+    min-height:399px;
+    padding:19px 24px 13px;
+  }
+
+  .activity-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    color:#0070a8;
+    font-size:16px;
+    font-weight:600;
+    line-height:1.25;
+    margin-bottom:10px;
+  }
+
+  .arrow {
+    font-size:28px;
+    font-weight:300;
+    color:#5b7d8b;
+  }
+
+  .tx {
+    display:grid;
+    grid-template-columns:52px 1fr auto;
+    align-items:center;
+    min-height:67px;
+    border-bottom:1px dotted #b7bec2;
+  }
+
+  .date {
+    text-align:center;
+    line-height:1.03;
+    font-size:13px;
+    font-weight:400;
+    letter-spacing:.01em;
+  }
+
+  .date b {
+    font-weight:400;
+    font-size:15px;
+  }
+
+  .tx-name {
+    font-size:15px;
+    line-height:1.15;
+    margin-bottom:6px;
+    font-weight:400;
+  }
+
+  .tx-type {
+    font-size:13px;
+    line-height:1.2;
+    color:#6a7275;
+  }
+
+  .tx-amount {
+    font-size:15px;
+    font-weight:400;
+    white-space:nowrap;
+  }
+
+  .side {
+    padding-top:9px;
+  }
+
+  .side-header {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+
+  .side-header .dots {
+    position:static;
+    font-size:27px;
+  }
+
+  .bank-row {
+    display:grid;
+    grid-template-columns:48px 1fr;
+    gap:12px;
+    align-items:center;
+    min-height:69px;
+    border-bottom:1px dotted #b7bec2;
+  }
+
+  .bank-icon {
+    width:48px;
+    height:32px;
+    display:grid;
+    place-items:center;
+    color:#777;
+    font-size:18px;
+    background:#fafafa;
+  }
+
+  .visa-card {
+    width:48px;
+    height:32px;
+    border-radius:4px;
+    background:linear-gradient(135deg,#969696,#d8d8d8);
+    position:relative;
+  }
+
+  .visa-card:after {
+    content:"VISA";
+    position:absolute;
+    right:4px;
+    bottom:3px;
+    font-size:8px;
+    color:#fff;
+    font-weight:700;
+  }
+
+  .bank-name {
+    font-size:14px;
+    line-height:1.15;
+    margin-bottom:6px;
+    font-weight:400;
+  }
+
+  .bank-meta {
+    font-size:13px;
+    line-height:1.2;
+  }
+
+  .watermark {
+    position:fixed;
+    right:18px;
+    bottom:16px;
+    padding:8px 10px;
+    border-radius:7px;
+    background:rgba(255,244,191,.97);
+    color:#6d5700;
+    border:1px solid #e4d477;
+    font-size:11px;
+    font-weight:700;
+    z-index:10;
+  }
+
+  @media (max-width:950px) {
+    .layout {
+      grid-template-columns:1fr;
+      gap:25px;
+    }
+
+    .nav-left .nav-item:nth-of-type(n+4) { display:none; }
+  }
+
+  @media (max-width:650px) {
+    .nav-left .nav-item { display:none; }
+    .logout { display:none; }
+    .page { margin-top:25px; }
+    h1 { font-size:27px; }
+    .balance { font-size:33px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="nav">
+    <div class="nav-left">
+      <div class="logo-mark" aria-label="demo payment logo">
+        <span class="logo-back">P</span>
+        <span class="logo-front">P</span>
+      </div>
+
+      <div class="nav-item active">Summary</div>
+      <div class="nav-item">Activity</div>
+      <div class="nav-item">Send &amp; Request</div>
+      <div class="nav-item">Wallet</div>
+      <div class="nav-item">Shopping</div>
+      <div class="nav-item">Help</div>
+    </div>
+
+    <div class="nav-right">
+      <div class="bell">♧</div>
+      <div class="gear">⚙</div>
+      <div class="logout">LOG OUT</div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <h1>Good evening, Joseph Tam</h1>
+
+  <div class="layout">
+    <section>
+      <div class="card balance-card">
+        <div class="section-title">PayPal balance</div>
+        <div class="dots">⋮</div>
+        <div class="balance">$5,309.06</div>
+        <div class="available">Available</div>
+        <button class="outline-btn" onclick="demo()">Transfer Money</button>
+      </div>
+
+      <div class="card activity-card">
+        <div class="activity-header">
+          <span>Recent activity</span>
+          <span class="arrow">→</span>
+        </div>
+
+        <div class="tx">
+          <div class="date">JUL<br><b>16</b></div>
+          <div>
+            <div class="tx-name">Jayden R</div>
+            <div class="tx-type">Payment received</div>
+          </div>
+          <div class="tx-amount">+$234.99</div>
+        </div>
+
+        <div class="tx">
+          <div class="date">JUL<br><b>12</b></div>
+          <div>
+            <div class="tx-name">Ollex</div>
+            <div class="tx-type">Payment received</div>
+          </div>
+          <div class="tx-amount">+$1,014.99</div>
+        </div>
+
+        <div class="tx">
+          <div class="date">JUL<br><b>10</b></div>
+          <div>
+            <div class="tx-name">Oliver Rasmussen</div>
+            <div class="tx-type">Payment received</div>
+          </div>
+          <div class="tx-amount">+$1,014.99</div>
+        </div>
+
+        <div class="tx">
+          <div class="date">JUL<br><b>08</b></div>
+          <div>
+            <div class="tx-name">Oliver Rasmussen</div>
+            <div class="tx-type">Payment received</div>
+          </div>
+          <div class="tx-amount">+$2,000.00</div>
+        </div>
+
+        <div class="tx">
+          <div class="date">JUL<br><b>04</b></div>
+          <div>
+            <div class="tx-name">Alex Christian</div>
+            <div class="tx-type">Payment received</div>
+          </div>
+          <div class="tx-amount">+$1,046.99</div>
+        </div>
+
+        <button class="outline-btn" onclick="demo()">See More Activity</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="side-header">
+        <div class="section-title">Banks and cards</div>
+        <div class="dots">⋮</div>
+      </div>
+
+      <div class="bank-row">
+        <div class="bank-icon">⌂</div>
+        <div>
+          <div class="bank-name">CHASE</div>
+          <div class="bank-meta">Checking ••••3931</div>
+        </div>
+      </div>
+
+      <div class="bank-row">
+        <div class="visa-card"></div>
+        <div>
+          <div class="bank-name">Visa</div>
+          <div class="bank-meta">Debit ••••4070</div>
+        </div>
+      </div>
+
+      <button class="outline-btn" onclick="demo()">Link a Card or Bank</button>
+    </aside>
+  </div>
+</main>
+
+<div class="watermark">DEMO UI — NOT AFFILIATED WITH PAYPAL</div>
+
+<script>
+function demo() {
+  alert("This is a non-functional demo interface.");
+}
+</script>
+
+</body>
+</html>
